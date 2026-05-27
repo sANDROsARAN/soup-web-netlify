@@ -1,47 +1,38 @@
-import Link from 'next/link';
-import { Card } from 'components/card';
-import { ContextAlert } from 'components/context-alert';
-import { Markdown } from 'components/markdown';
-import { RandomQuote } from 'components/random-quote';
-import { getNetlifyContext } from 'utils';
-
-const contextExplainer = `
-The card below is rendered on the server based on the value of \`process.env.CONTEXT\` 
-([docs](https://docs.netlify.com/configure-builds/environment-variables/#build-metadata)):
-`;
-
-const preDynamicContentExplainer = `
-The card content below is fetched by the client-side from \`/quotes/random\` (see file \`app/quotes/random/route.js\`) with a different quote shown on each page load:
-`;
-
-const ctx = getNetlifyContext();
+songs = ["song 1", "song 2", "song 3", "song 4"];
 
 export default function Page() {
     return (
-        <div className="flex flex-col gap-12 sm:gap-16">
-            <section>
-                <ContextAlert className="mb-6" />
-                <h1 className="mb-4">Netlify Platform Starter – Next.js</h1>
-                <p className="mb-6 text-lg">
-                    Deploy the latest version of Next.js — including Turbopack, React Compiler, and the new caching APIs
-                    — on Netlify in seconds. No configuration or custom adapter required.
-                </p>
-                <Link href="https://docs.netlify.com/frameworks/next-js/overview/" className="btn btn-lg sm:min-w-64">
-                    Read the Docs
-                </Link>
-            </section>
-            {!!ctx && (
-                <section className="flex flex-col gap-4">
-                    <Markdown content={contextExplainer} />
-                    <RuntimeContextCard />
-                </section>
-            )}
-            <section className="flex flex-col gap-4">
-                <Markdown content={preDynamicContentExplainer} />
-                <RandomQuote />
-            </section>
-        </div>
-    );
+  <div>
+      <div className="grid grid-cols-6 grid-rows-6 w-full h-full p-10">
+        {songs.map((s) => {
+          const isExpanded = expanded === s.name;
+
+          const handleClick = () => {
+            // expand/collapse
+            setExpanded(isExpanded ? null : s.name);
+            // play song
+            handlePlay(s.url, s.name);
+          };
+
+          return (
+            <div
+              key={s.name}
+              onClick={handleClick}
+              className={`hover:bg-[#FFFF00] transition-all duration-300 ${isExpanded ? "col-span-2 row-span-1" : "col-span-1 row-span-1"
+                }`}
+            >
+              <SongItem
+                name={s.name}
+                url={s.url}
+                isPlaying={currentSongName === s.name}
+                analyser={analyser}
+              />
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 }
 
 function RuntimeContextCard() {
